@@ -1,5 +1,5 @@
 package service
 
 type IService interface {
-	GetChunk(string, uint) ([]byte, error)
+	GetChunk(string, int32) ([]byte, error)
 }

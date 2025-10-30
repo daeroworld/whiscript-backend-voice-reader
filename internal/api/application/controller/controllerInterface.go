@@ -6,5 +6,5 @@ import (
 
 type IController interface {
 	api.IController
-	GetChunk(string, uint) ([]byte, error)
+	GetChunk(string, int32) ([]byte, error)
 }

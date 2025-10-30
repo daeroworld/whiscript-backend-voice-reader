@@ -2,8 +2,6 @@ package service
 
 import (
 	"voice/reader/internal/api/infrastructure/repository"
-
-	"github.com/google/uuid"
 )
 
 type Service struct {
@@ -16,8 +14,7 @@ func NewService(chunkRepo repository.IRepository) *Service {
 	}
 }
 
-func (svc *Service) GetChunk(ID string, index uint) ([]byte, error) {
-	fileID, err := uuid.Parse(ID)
-	entity, err := svc.chunkRepo.FindByFileIDAndIndex(fileID, index)
+func (svc *Service) GetChunk(filename string, index int32) ([]byte, error) {
+	entity, err := svc.chunkRepo.FindChunk(filename, index)
 	return entity.ChunkData, err
 }

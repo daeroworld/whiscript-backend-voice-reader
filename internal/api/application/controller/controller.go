@@ -14,7 +14,7 @@ func NewController(svc service.IService) *Controller {
 	}
 }
 
-func (ctrl *Controller) GetChunk(ID string, index uint) ([]byte, error) {
-	chunk, err := ctrl.svc.GetChunk(ID, index)
+func (ctrl *Controller) GetChunk(id string, index int32) ([]byte, error) {
+	chunk, err := ctrl.svc.GetChunk(id, index)
 	return chunk, err
 }
