@@ -2,6 +2,8 @@ package configuration
 
 import (
 	"fmt"
+	"net"
+
 	"net/http"
 	"voice/reader/internal/api/application/controller"
 	"voice/reader/internal/api/application/handler"
@@ -11,16 +13,20 @@ import (
 
 	"github.com/daeroworld/shared/database"
 
+	pb "github.com/daeroworld/shared/proto/voice"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"google.golang.org/grpc"
 )
 
 type MonoContainer struct {
 	Router            *gin.Engine
 	Variable          *Variable
 	PostgresqlWrapper *database.PostgresqlWrapper
-	Handler           handler.IHandler
-	ctrl              controller.IController
+
+	GRPCHandler *handler.GRPCHandler
+	ctrl        controller.IController
 }
 
 func (c *MonoContainer) GetHttpHandler() http.Handler {
@@ -61,17 +67,28 @@ func (c *MonoContainer) DefineRoute(router interface{}) error {
 		ginRouter = gin.Default()
 	}
 	c.Router = ginRouter
-	voiceGroup := c.Router.Group("/api/v1/voice")
-	{
+	// voiceGroup := c.Router.Group("/api/v1/voice")
+	// {
 
-		voiceGroup.GET("", c.Handler.GetChunk)
+	// 	voiceGroup.GET("", c.Handler.GetChunk)
 
-	}
+	// }
 	return nil
 }
 
 func (c *MonoContainer) DefineGrpc() error {
-	panic("not implemented")
+	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%d", c.Variable.Api.Ip, c.Variable.Api.Port))
+	if err != nil {
+		return fmt.Errorf("failed to listen : %d, %w", c.Variable.Api.Port, err)
+	}
+	server := grpc.NewServer()
+	pb.RegisterVoiceReaderServer(server, c.GRPCHandler)
+	go func() {
+		if servErr := server.Serve(lis); servErr != nil {
+			return
+		}
+	}()
+	return nil
 }
 
 func (c *MonoContainer) InitDependency(db interface{}) error {
@@ -79,7 +96,8 @@ func (c *MonoContainer) InitDependency(db interface{}) error {
 	repo := postgresql.NewRepository(c.PostgresqlWrapper)
 	svc := service.NewService(repo)
 	c.ctrl = controller.NewController(svc)
-	c.Handler = handler.NewHttpHandler(c.ctrl)
+	//c.Handler = handler.NewHttpHandler(c.ctrl)
+	c.GRPCHandler = handler.NewGRPCHandler(c.ctrl)
 	return nil
 }
 
@@ -88,5 +106,6 @@ func NewMonoContainer() *MonoContainer {
 	ctnr.InitVariable()
 	ctnr.DefineDatabase(nil)
 	ctnr.InitDependency(ctnr.PostgresqlWrapper)
+	ctnr.DefineGrpc()
 	return ctnr
 }
