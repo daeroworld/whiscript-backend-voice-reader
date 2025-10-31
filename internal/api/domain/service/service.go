@@ -16,5 +16,5 @@ func NewService(chunkRepo repository.IRepository) *Service {
 
 func (svc *Service) GetChunk(filename string, index int32) ([]byte, error) {
 	entity, err := svc.chunkRepo.FindChunk(filename, index)
-	return entity.ChunkData, err
+	return entity.Data, err
 }

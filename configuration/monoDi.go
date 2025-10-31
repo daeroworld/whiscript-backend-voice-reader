@@ -9,9 +9,9 @@ import (
 	"voice/reader/internal/api/application/handler"
 	"voice/reader/internal/api/domain/service"
 	"voice/reader/internal/api/infrastructure/repository/postgresql"
-	"voice/reader/internal/model"
 
 	"github.com/daeroworld/shared/database"
+	sharedModel "github.com/daeroworld/shared/model"
 
 	pb "github.com/daeroworld/shared/proto/voice"
 
@@ -53,7 +53,7 @@ func (c *MonoContainer) SetRouter(router any) {
 func (c *MonoContainer) DefineDatabase(databaseWrappers ...any) error {
 	c.PostgresqlWrapper = database.ConnectPostgresqlDatabase(c.Variable.Database)
 	//ctnrMysqlWrapper := databaseWrappers[0].(*database.MysqlWrapper)
-	err := c.PostgresqlWrapper.Driver.AutoMigrate(&model.File{})
+	err := c.PostgresqlWrapper.Driver.AutoMigrate(&sharedModel.File{}, &sharedModel.Chunk{})
 	if err != nil {
 		return err
 	}

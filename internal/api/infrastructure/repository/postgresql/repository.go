@@ -1,9 +1,8 @@
 package postgresql
 
 import (
-	"voice/reader/internal/model"
-
 	"github.com/daeroworld/shared/database"
+	sharedModel "github.com/daeroworld/shared/model"
 )
 
 type ChunkRepository struct {
@@ -16,8 +15,8 @@ func NewRepository(postgresql *database.PostgresqlWrapper) *ChunkRepository {
 	}
 }
 
-func (repo *ChunkRepository) FindChunk(filename string, index int32) (*model.Chunk, error) {
-	var chunk model.Chunk
+func (repo *ChunkRepository) FindChunk(filename string, index int32) (*sharedModel.Chunk, error) {
+	var chunk sharedModel.Chunk
 	err := repo.postgresql.Driver.
 		Where("filename = ? AND index = ?", filename, index).
 		First(&chunk).Error
