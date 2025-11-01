@@ -9,7 +9,7 @@ type ChunkRepository struct {
 	postgresql *database.PostgresqlWrapper
 }
 
-func NewRepository(postgresql *database.PostgresqlWrapper) *ChunkRepository {
+func NewChunkRepository(postgresql *database.PostgresqlWrapper) *ChunkRepository {
 	return &ChunkRepository{
 		postgresql: postgresql,
 	}

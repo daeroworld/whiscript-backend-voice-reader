@@ -17,7 +17,10 @@ func NewGRPCHandler(ctrl controller.IController) *GRPCHandler {
 }
 
 func (h *GRPCHandler) Count(ctx context.Context, req *pb.VoiceCountRequest) (*pb.VoiceCountResponse, error) {
-	return nil, nil
+	res, err := h.ctrl.Count(req.GetId())
+	return &pb.VoiceCountResponse{
+		Count: res,
+	}, err
 }
 func (h *GRPCHandler) Retrieve(ctx context.Context, req *pb.VoiceRetrieveRequest) (*pb.VoiceRetrieveResponse, error) {
 	res, err := h.ctrl.GetChunk(req.GetId(), req.GetIndex())
