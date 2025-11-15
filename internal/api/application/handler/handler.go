@@ -24,7 +24,7 @@ func (h *HttpHandler) GetChunk(c *gin.Context) {
 	if err := c.ShouldBindQuery(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	}
-	chunk, err := h.ctrl.GetChunk(input.ID, input.Index)
+	chunk, err := h.ctrl.GetChunk(input.Id, input.Index)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
