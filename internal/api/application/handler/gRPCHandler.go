@@ -5,6 +5,8 @@ import (
 	"voice/reader/internal/api/application/controller"
 
 	pb "github.com/daeroworld/shared/proto/voice"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type GRPCHandler struct {
@@ -18,6 +20,11 @@ func NewGRPCHandler(ctrl controller.IController) *GRPCHandler {
 
 func (h *GRPCHandler) Count(ctx context.Context, req *pb.VoiceCountRequest) (*pb.VoiceCountResponse, error) {
 	res, err := h.ctrl.Count(req.GetId())
+	if err != nil {
+		return &pb.VoiceCountResponse{
+			Count: 0,
+		}, status.Errorf(codes.NotFound, "count failed: %v", err)
+	}
 	return &pb.VoiceCountResponse{
 		Count: res,
 	}, err

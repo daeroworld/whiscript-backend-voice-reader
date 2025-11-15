@@ -15,8 +15,8 @@ func NewController(svc service.IService) *Controller {
 }
 
 func (ctrl *Controller) Count(id string) (int32, error) {
-	count, err := ctrl.svc.CountTotalChunk(id)
-	return count, err
+
+	return ctrl.svc.CountTotalChunk(id)
 }
 
 func (ctrl *Controller) GetChunk(id string, index int32) ([]byte, error) {
