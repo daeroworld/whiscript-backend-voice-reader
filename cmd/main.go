@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"voice/reader/configuration"
 )
 
@@ -13,8 +13,8 @@ func startContainer() error {
 	ctnr := configuration.NewContainer()
 	errChan := make(chan error, 1)
 	go func() {
-		if err := ctnr.Router.Run(fmt.Sprintf(":%d", ctnr.Variable.Api.Port)); err != nil {
-			errChan <- fmt.Errorf("Router failed to run :%w", err)
+		if err := ctnr.DefineGrpc(); err != nil {
+			log.Fatalf("gRPC server failed: %v", err)
 		}
 	}()
 	return <-errChan
