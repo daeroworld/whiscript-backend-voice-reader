@@ -18,6 +18,9 @@ func NewService(fileRepo *postgresql.FileRepository, chunkRepo *postgresql.Chunk
 
 func (svc *Service) GetChunk(filename string, index int32) ([]byte, error) {
 	entity, err := svc.chunkRepo.FindChunk(filename, index)
+	if err != nil {
+		return nil, err
+	}
 	return entity.Data, err
 }
 
