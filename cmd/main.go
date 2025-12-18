@@ -1,10 +1,8 @@
 package main
 
 import (
+	"fmt"
 	"log"
-	"os"
-	"os/signal"
-	"syscall"
 	"voice/reader/configuration"
 )
 
@@ -14,15 +12,13 @@ func main() {
 }
 func startContainer() error {
 	ctnr := configuration.NewContainer()
+	errChan := make(chan error, 1)
 	log.Printf("gRPC server listening on %s:%d\n", ctnr.Variable.Api.Ip, ctnr.Variable.Api.Port)
 	go func() {
 		if err := ctnr.DefineGrpc(); err != nil {
-			log.Fatalf("gRPC server failed: %v", err)
+			errChan <- fmt.Errorf("gRPC server failed: %w", err)
 		}
 	}()
 
-	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
-	<-sig
-	return nil
+	return <-errChan
 }
