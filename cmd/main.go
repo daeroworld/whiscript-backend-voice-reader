@@ -9,6 +9,7 @@ import (
 )
 
 func main() {
+	log.Printf("starting app")
 	startContainer()
 }
 func startContainer() error {
